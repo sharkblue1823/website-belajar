@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Tracking - Digital Teaching Materials</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h2>📚 Teaching Materials</h2>
+            </div>
+            <div class="nav-menu">
+                <span class="user-welcome">Welcome, <strong id="userName"></strong></span>
+                <a href="dashboard.html" class="nav-link">Dashboard</a>
+                <a href="tracking.html" class="nav-link active">My Orders</a>
+                <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+            </div>
+        </div>
+    </nav>
+    
+    <main class="container">
+        <div class="page-header">
+            <h1>My Orders</h1>
+            <p>Track your teaching material orders</p>
+        </div>
+        
+        <div class="filter-container">
+            <label for="statusFilter">Filter by Status:</label>
+            <select id="statusFilter" class="filter-select">
+                <option value="all">All Orders</option>
+                <option value="pending">Pending</option>
+                <option value="processing">Processing</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+            </select>
+        </div>
+        
+        <div id="ordersContainer" class="orders-container">
+            <!-- Orders will be loaded here by JavaScript -->
+        </div>
+        
+        <div id="noOrders" class="no-orders" style="display: none;">
+            <div class="no-orders-icon">📦</div>
+            <h3>No orders found</h3>
+            <p>You haven't ordered any materials yet.</p>
+            <a href="dashboard.html" class="btn btn-primary">Browse Materials</a>
+        </div>
+    </main>
+    
+    <script src="materials.js"></script>
+    <script src="tracking.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // Check if user is logged in
+        if (!sessionStorage.getItem('loggedInUser')) {
+            window.location.href = 'index.html';
+        }
+        
+        // Display user name
+        const user = JSON.parse(sessionStorage.getItem('loggedInUser'));
+        document.getElementById('userName').textContent = user.username;
+        
+        // Load orders
+        loadOrders();
+        
+        // Filter functionality
+        document.getElementById('statusFilter').addEventListener('change', function() {
+            loadOrders(this.value);
+        });
+        
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+    </script>
+</body>
+</html>
