@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking DO - SITTA</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="nav-container">
+                <h1>SITTA UT</h1>
+                <ul>
+                    <li><a href="index.html">Beranda</a></li>
+                    <li><a href="stok.html">Stok Bahan Ajar</a></li>
+                    <li><a href="tracking.html" class="active">Tracking DO</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+    <main id="app">
+        <section class="tracking-section">
+            <h2>Tracking Delivery Order</h2>
+            <div class="tracking-form">
+                <label for="doNumber">Nomor DO:</label>
+                <input type="text" id="doNumber" v-model="doNumber" placeholder="Masukkan nomor DO (contoh: DO2025-0001)">
+                <button @click="trackOrder" class="btn">Lacak</button>
+            </div>
+            <div v-if="trackedOrder" class="tracking-result">
+                <h3>Detail Pengiriman</h3>
+                <p><strong>NIM:</strong> {{ trackedOrder.nim }}</p>
+                <p><strong>Nama:</strong> {{ trackedOrder.nama }}</p>
+                <p><strong>Status:</strong> <span :class="statusClass">{{ trackedOrder.status }}</span></p>
+                <p><strong>Ekspedisi:</strong> {{ trackedOrder.ekspedisi }}</p>
+                <p><strong>Tanggal Kirim:</strong> {{ formatDate(trackedOrder.tanggalKirim) }}</p>
+                <p><strong>Paket:</strong> {{ trackedOrder.paket }}</p>
+                <p><strong>Total:</strong> Rp {{ formatCurrency(trackedOrder.total) }}</p>
+                <h4>Riwayat Perjalanan:</h4>
+                <ul>
+                    <li v-for="step in trackedOrder.perjalanan" :key="step.waktu">
+                        <strong>{{ formatDateTime(step.waktu) }}:</strong> {{ step.keterangan }}
+                    </li>
+                </ul>
+            </div>
+            <div v-else-if="doNumber && !trackedOrder" class="no-results">
+                Nomor DO tidak ditemukan. Silakan periksa kembali nomor DO Anda.
+            </div>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2025 Universitas Terbuka - Sistem Informasi</p>
+    </footer>
+    <script src="js/tracking-app.js"></script>
+</body>
+</html>
