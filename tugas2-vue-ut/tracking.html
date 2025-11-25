@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking DO - SITTA</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1 class="navbar-brand">SITTA UT</h1>
+            <ul class="navbar-nav">
+                <li><a href="index.html">Beranda</a></li>
+                <li><a href="stok.html">Stok Bahan Ajar</a></li>
+            </ul>
+        </div>
+    </nav>
+    <main class="container" id="tracking-app">
+        <h2>Tracking Delivery Order</h2>
+        <div class="tracking-form">
+            <label for="do-number">Masukkan Nomor DO:</label>
+            <input type="text" id="do-number" v-model="doNumber" placeholder="Contoh: DO2025-0001">
+            <button @click="trackDO" class="btn">Track</button>
+        </div>
+        <div v-if="currentTracking" class="tracking-result">
+            <h3>Detail DO: {{ currentTracking.doNumber }}</h3>
+            <p><strong>NIM:</strong> {{ currentTracking.nim }}</p>
+            <p><strong>Nama:</strong> {{ currentTracking.nama }}</p>
+            <p><strong>Status:</strong> {{ currentTracking.status }}</p>
+            <p><strong>Ekspedisi:</strong> {{ currentTracking.ekspedisi }}</p>
+            <p><strong>Tanggal Kirim:</strong> {{ currentTracking.tanggalKirim }}</p>
+            <p><strong>Paket:</strong> {{ currentTracking.paket }}</p>
+            <p><strong>Total:</strong> Rp {{ currentTracking.total.toLocaleString() }}</p>
+            <h4>Perjalanan:</h4>
+            <ul>
+                <li v-for="step in currentTracking.perjalanan" :key="step.waktu">
+                    <strong>{{ step.waktu }}:</strong> {{ step.keterangan }}
+                </li>
+            </ul>
+        </div>
+        <div v-else-if="doNumber && !currentTracking" class="no-result">
+            <p>DO tidak ditemukan. Pastikan nomor DO benar.</p>
+        </div>
+    </main>
+    <script src="js/tracking-app.js"></script>
+</body>
+</html>
