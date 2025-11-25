@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stok Bahan Ajar - SITTA UT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h1>SITTA</h1>
+                <span class="nav-subtitle">Universitas Terbuka</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Beranda</a></li>
+                <li><a href="stok.html" class="active">Stok Bahan Ajar</a></li>
+                <li><a href="tracking.html">Tracking DO</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div id="app">
+        <header class="page-header">
+            <div class="container">
+                <h1>📚 Manajemen Stok Bahan Ajar</h1>
+                <p>Kelola dan monitor stok bahan ajar di seluruh UPBJJ</p>
+            </div>
+        </header>
+
+        <main class="container">
+            <!-- Filter Section -->
+            <section class="filter-section">
+                <h2 class="section-title">Filter & Pencarian</h2>
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label>Pencarian Kode/Judul:</label>
+                        <input 
+                            type="text" 
+                            v-model="searchQuery" 
+                            placeholder="Cari kode atau judul bahan ajar..."
+                            class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Filter UPBJJ:</label>
+                        <select v-model="filterUPBJJ" class="form-control">
+                            <option value="">Semua UPBJJ</option>
+                            <option v-for="upbjj in upbjjList" :key="upbjj" :value="upbjj">
+                                {{ upbjj }}
+                            </option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Filter Kategori:</label>
+                        <select v-model="filterKategori" class="form-control">
+                            <option value="">Semua Kategori</option>
+                            <option v-for="kategori in kategoriList" :key="kategori" :value="kategori">
+                                {{ kategori }}
+                            </option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Status Stok:</label>
+                        <select v-model="filterStatus" class="form-control">
+                            <option value="">Semua Status</option>
+                            <option value="aman">Aman</option>
+                            <option value="menipis">Menipis</option>
+                            <option value="kritis">Kritis</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Statistics -->
+            <section class="stats-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📦</div>
+                        <div class="stat-content">
+                            <h3>{{ totalStok }}</h3>
+                            <p>Total Item</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-content">
+                            <h3>{{ stokAman }}</h3>
+                            <p>Stok Aman</p>
+                        </div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-icon">⚠️</div>
+                        <div class="stat-content">
+                            <h3>{{ stokMenipis }}</h3>
+                            <p>Stok Menipis</p>
+                        </div>
+                    </div>
+                    <div class="stat-card danger">
+                        <div class="stat-icon">🚨</div>
+                        <div class="stat-content">
+                            <h3>{{ stokKritis }}</h3>
+                            <p>Stok Kritis</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stok Table -->
+            <section class="table-section">
+                <div class="section-header">
+                    <h2 class="section-title">Daftar Stok Bahan Ajar</h2>
+                    <p class="result-count">Menampilkan {{ filteredStok.length }} dari {{ stok.length }} item</p>
+                </div>
+                
+                <div v-if="filteredStok.length === 0" class="empty-state">
+                    <div class="empty-icon">🔍</div>
+                    <h3>Tidak ada data yang ditemukan</h3>
+                    <p>Coba ubah filter atau kata kunci pencarian Anda</p>
+                </div>
+
+                <div v-else class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Kode</th>
+                                <th>Judul</th>
+                                <th>Kategori</th>
+                                <th>UPBJJ</th>
+                                <th>Lokasi Rak</th>
+                                <th>Harga</th>
+                                <th>Qty</th>
+                                <th>Safety</th>
+                                <th>Status</th>
+                                <th>Catatan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="item in filteredStok" :key="item.kode" :class="getRowClass(item)">
+                                <td><strong>{{ item.kode }}</strong></td>
+                                <td>{{ item.judul }}</td>
+                                <td><span class="badge badge-category">{{ item.kategori }}</span></td>
+                                <td>{{ item.upbjj }}</td>
+                                <td><span class="badge badge-location">{{ item.lokasiRak }}</span></td>
+                                <td>{{ formatRupiah(item.harga) }}</td>
+                                <td><strong>{{ item.qty }}</strong></td>
+                                <td>{{ item.safety }}</td>
+                                <td>
+                                    <span :class="getStatusBadgeClass(item)">
+                                        {{ getStatusText(item) }}
+                                    </span>
+                                </td>
+                                <td><span v-html="item.catatanHTML"></span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Paket Bahan Ajar -->
+            <section class="paket-section" id="paket">
+                <h2 class="section-title">📦 Paket Bahan Ajar</h2>
+                <div class="paket-grid">
+                    <div v-for="p in paket" :key="p.kode" class="paket-card">
+                        <div class="paket-header">
+                            <h3>{{ p.nama }}</h3>
+                            <span class="paket-code">{{ p.kode }}</span>
+                        </div>
+                        <div class="paket-content">
+                            <p class="paket-label">Isi Paket:</p>
+                            <ul class="paket-items">
+                                <li v-for="kode in p.isi" :key="kode">
+                                    {{ kode }} - {{ getJudulByKode(kode) }}
+                                </li>
+                            </ul>
+                            <div class="paket-price">
+                                <span class="price-label">Harga Paket:</span>
+                                <span class="price-value">{{ formatRupiah(p.harga) }}</span>
+                            </div>
+                            <div class="paket-savings" v-if="hitungHemat(p) > 0">
+                                <span class="savings-badge">Hemat {{ formatRupiah(hitungHemat(p)) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Form Tambah Stok -->
+            <section class="form-section">
+                <h2 class="section-title">➕ Tambah Bahan Ajar Baru</h2>
+                <form @submit.prevent="tambahStok" class="stok-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Kode Bahan Ajar: <span class="required">*</span></label>
+                            <input 
+                                type="text" 
+                                v-model="formStok.kode" 
+                                placeholder="Contoh: EKMA4116"
+                                class="form-control"
+                                required>
+                            <span v-if="validasiKode" class="error-message">{{ validasiKode }}</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Judul: <span class="required">*</span></label>
+                            <input 
+                                type="text" 
+                                v-model="formStok.judul" 
+                                placeholder="Judul bahan ajar"
+                                class="form-control"
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Kategori: <span class="required">*</span></label>
+                            <select v-model="formStok.kategori" class="form-control" required>
+                                <option value="">Pilih Kategori</option>
+                                <option v-for="kat in kategoriList" :key="kat" :value="kat">
+                                    {{ kat }}
+                                </option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>UPBJJ: <span class="required">*</span></label>
+                            <select v-model="formStok.upbjj" class="form-control" required>
+                                <option value="">Pilih UPBJJ</option>
+                                <option v-for="upbjj in upbjjList" :key="upbjj" :value="upbjj">
+                                    {{ upbjj }}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Lokasi Rak: <span class="required">*</span></label>
+                            <input 
+                                type="text" 
+                                v-model="formStok.lokasiRak" 
+                                placeholder="Contoh: R1-A3"
+                                class="form-control"
+                                required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Harga: <span class="required">*</span></label>
+                            <input 
+                                type="number" 
+                                v-model.number="formStok.harga" 
+                                placeholder="Harga dalam Rupiah"
+                                class="form-control"
+                                min="0"
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Quantity: <span class="required">*</span></label>
+                            <input 
+                                type="number" 
+                                v-model.number="formStok.qty" 
+                                placeholder="Jumlah stok"
+                                class="form-control"
+                                min="0"
+                                required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Safety Stock: <span class="required">*</span></label>
+                            <input 
+                                type="number" 
+                                v-model.number="formStok.safety" 
+                                placeholder="Batas minimum stok"
+                                class="form-control"
+                                min="0"
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Catatan (HTML):</label>
+                        <textarea 
+                            v-model="formStok.catatanHTML" 
+                            placeholder="Catatan tambahan (bisa menggunakan tag HTML)"
+                            class="form-control"
+                            rows="3"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" :disabled="!isFormValid">
+                            ✓ Tambah Stok
+                        </button>
+                        <button type="button" @click="resetForm" class="btn btn-secondary">
+                            ✕ Reset Form
+                        </button>
+                    </div>
+
+                    <div v-if="successMessage" class="success-message">
+                        {{ successMessage }}
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Universitas Terbuka - SITTA</p>
+            <p class="footer-subtitle">Tugas Praktik 2 - STSI4209 Javascript Framework</p>
+        </div>
+    </footer>
+
+    <script src="js/stok-app.js"></script>
+</body>
+</html>
